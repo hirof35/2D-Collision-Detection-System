@@ -1,1 +1,8 @@
-# 2D-Collision-Detection-System
+#図形当たり判定システム（2D Collision Detection System）C++で実装された、2次元図形（点・線分・長方形・円）の登録、当たり判定、およびテキストファイルへの入出力を行うコンソールアプリケーションです。主な機能図形の追加（4種類）:点（PointShape）: 座標 (x, y)線分（Line）: 始点 (x1, y1) と終点 (x2, y2)長方形（Rect）: 左上座標 (x, y)、幅 w、高さ h円（Circle）: 中心 (x, y)、半径 r登録図形の一覧表示: インデックス番号付きで現在登録されている図形を表示当たり判定:任意の2図形を指定した個別判定全図形の組み合わせを対象とした一括判定（$\binom{n}{2}$ 通りのペアを検証）ファイル入出力: shapes_data.txt への保存および読み込みビルドと実行方法std::unique_ptr や std::make_unique を使用しているため、C++14以降でコンパイルしてください。g++ / clang++Bashg++ -std=c++17 -O2 -Wall collision_system.cpp -o collision_system
+./collision_system
+Visual Studio（MSVC）コンソールアプリケーション（C++）プロジェクトを作成し、ソースコードを貼り付けてビルド・実行します。操作メニュー起動するとコンソールに以下のメニューが表示されます。番号を入力して操作します。番号機能入力形式の例1点を追加1 2（x y）2線分を追加0 0 5 5（始点x y 終点x y）3長方形を追加0 0 10 5（左上x y 幅 高さ）4円を追加5 5 3（中心x y 半径）5登録図形を一覧表示不要62つの図形の当たり判定0 1（図形インデックス2つ）7全ての組み合わせを一括判定不要8ファイルに保存shapes_data.txt へ出力9ファイルから読み込みshapes_data.txt から復元0終了プログラム終了保存ファイルフォーマット（shapes_data.txt）1行につき1図形がスペース区切りで記録されます。PlaintextPoint 1 2
+Line 0 0 5 5
+Rect 0 0 10 5
+Circle 5 5 3
+Point <x> <y>Line <x1> <y1> <x2> <y2>Rect <x> <y> <w> <h>Circle <x> <y> <r>クラス設計と実装のポイントダブルディスパッチ（二重仮想関数呼び出し）:Shape::intersects(const Shape& other) から相手図形の型に応じた intersectsPoint / intersectsLine / intersectsRect / intersectsCircle を呼び出すことで、図形の組み合わせごとの交差判定をポリモーフィズムで実現しています。浮動小数点の許容誤差:
+線分上の点判定や円との接触判定では、1e-9 の微小誤差を考慮して比較しています。メモリ管理:ShapeManager 内で std::vector<std::unique_ptr<Shape>> を使用し、動的に生成した図形オブジェクトの寿命を自動管理しています。実装上の注意点・改善の余地ヘッダ不足（<memory>）: std::unique_ptr と std::make_unique を使用しているため、環境によっては #include <memory> の明示的なインクルードが必要になる場合があります。ゼロ長線分の除算: Circle::intersectsLine 内で線分の長さの2乗 dx * dx + dy * dy で除算しているため、始点と終点が同一座標（長さ0）の線分を渡すと 0.0 除算（NaN）が発生する可能性があります。円同士の判定（Circle::intersectsCircle）: 現状の条件式（d <= r + c.r && d >= fabs(r - c.r)）は円周同士の交差・接する状態を判定しており、一方が他方の完全に内部にある（交差しない）場合は false になります。内包も含めて「重なり/接触」としたい場合は条件の見直しが必要です。
